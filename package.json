@@ -1,12 +1,12 @@
 {
-  "name": "westmere-international",
+  "name": "obsidryn-capital-trust",
   "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",
