@@ -8,6 +8,13 @@ Software test environment only. This is not a licensed bank, does not issue real
 3. Run `npm install`, then `npm run dev`.
 
 ## Included
+
+- Saved beneficiaries and atomic internal USD test transfers.
+- Transfer receipts and separate sender/recipient ledger entries.
+- Admin-only test-account freeze and reactivation controls.
+- Print-to-PDF statements using the browser print dialog.
+- Private customer KYC uploads with staff-only compliance review.
+
 - Customer email/password authentication.
 - Customer profile, account application, and private KYC upload.
 - USD test account and transaction dashboard.
@@ -27,6 +34,15 @@ Replace the email with the owner's actual sign-in email. Do not grant admin to a
 
 Never put a service-role key in client code. Use synthetic test data only.
 
+
+## Database migrations
+
+The Supabase project has the following additional migrations for this workspace:
+
+- `20261217151140_test_transfers_beneficiaries_and_account_controls.sql`
+- `20261217151203_beneficiary_account_display_fields.sql`
+
+These create customer-owned beneficiary records, test transfer records, atomic transfer posting, and administrator account status controls. All functions validate the authenticated actor; all money-like amounts remain test-only.
 
 ## Build checks
 GitHub Actions runs TypeScript validation and a Next.js production build on pushes to `main`.
