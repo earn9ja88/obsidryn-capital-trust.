@@ -1,2 +1,28 @@
-# WESTMERE-INTERNATIONAL
-WESTMERE INTERNATIONAL is a premium digital financial platform designed to provide secure USD account management, international transfers, currency conversion and personalised financial services. With modern technology, strong security and a commitment to transparency, we aim to simplify global financial management.
+# OBSIDRYN CAPITAL TRUST — Test Banking Workspace
+
+Software test environment only. This is not a licensed bank, does not issue real bank accounts, and is not connected to live banking or payment rails. All balances and credits are simulated.
+
+## Configure
+1. Copy `.env.example` to `.env.local`.
+2. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the project's publishable key).
+3. Run `npm install`, then `npm run dev`.
+
+## Included
+- Customer email/password authentication.
+- Customer profile, account application, and private KYC upload.
+- USD test account and transaction dashboard.
+- CSV statement export.
+- Staff-protected admin portal with application review, test-account provisioning, and admin-only test credits.
+- Test credits create a transaction, ledger entry, balance update, and audit event atomically.
+- RLS customer isolation; customers cannot write account balances or transaction records.
+
+## Assign the first administrator
+After the owner registers, use the Supabase SQL editor as project owner to grant that specific user's UUID the admin role:
+```sql
+insert into private.staff_members (user_id, staff_role)
+select id, 'admin' from auth.users where email = 'YOUR_OWNER_EMAIL'
+on conflict (user_id) do update set staff_role = excluded.staff_role;
+```
+Replace the email with the owner's actual sign-in email. Do not grant admin to an untrusted user.
+
+Never put a service-role key in client code. Use synthetic test data only.
