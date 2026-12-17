@@ -46,7 +46,7 @@ export default function TransfersPage(){
 
  async function addBeneficiary(e:React.FormEvent){
   e.preventDefault();if(!sb)return;setBusy(true);setMessage("");setError(false);
-  const {error:rpcError}=await sb.rpc("save_test_beneficiary",{p_account_number:accountNumber.trim(),p_nickname:nickname.trim()});
+  const {error:rpcError}=await sb.rpc("save_account_beneficiary",{p_account_number:accountNumber.trim(),p_nickname:nickname.trim()});
   if(rpcError){setMessage(rpcError.message);setError(true)}else{setMessage("Beneficiary saved. This account can now be selected for internal ledger transfers.");setAccountNumber("");setNickname("");if(user)await load(user.id)}
   setBusy(false);
  }
@@ -60,8 +60,8 @@ export default function TransfersPage(){
   if(!Number.isSafeInteger(cents)||cents<=0){setMessage("Enter a valid amount greater than zero.");setError(true);return;}
   if(cents>100000000){setMessage("The transfer limit is $1,000,000.00.");setError(true);return;}
   setBusy(true);setMessage("");setError(false);
-  const {data,error:rpcError}=await sb.rpc("submit_test_transfer",{p_beneficiary_id:beneficiaryId,p_amount_cents:cents,p_description:description.trim()||"Internal test transfer"});
-  if(rpcError){setMessage(rpcError.message);setError(true)}else{setMessage("Transfer recorded. Reference ID: "+String(data));setAmount("");if(user)await load(user.id)}
+  const {data,error:rpcError}=await sb.rpc("submit_internal_transfer",{p_beneficiary_id:beneficiaryId,p_amount_cents:cents,p_description:description.trim()||"Internal account transfer"});
+  if(rpcError){setMessage(rpcError.message);setError(true)}else{setMessage("Transfer instruction recorded. Reference ID: "+String(data));setAmount("");if(user)await load(user.id)}
   setBusy(false);
  }
  const source=accounts.find(a=>a.account_status==="active");
@@ -69,12 +69,12 @@ export default function TransfersPage(){
  return <div className="admin-wrap">
   <header className="admin-head"><div className="brand"><div className="brand-mark">O</div><div><b>OBSIDRYN</b><small>CAPITAL TRUST · TRANSFERS</small></div></div><div className="head-actions"><span className="test-pill">USD ACCOUNT</span><a className="secondary back-link" href="/"><ArrowLeft size={15}/> Dashboard</a></div></header>
   <main className="admin-main">
-   <div className="warning"><Wallet/><div><b>Transfer information</b><span>Transfers are simulated ledger entries between active OBSIDRYN accounts. They do not move money and cannot reach external banks.</span></div></div>
+   <div className="warning"><Wallet/><div><b>Transfer information</b><span>Transfers are internal ledger entries between active OBSIDRYN accounts. They do not move money and cannot reach external banks.</span></div></div>
    <div className="admin-title"><div><span className="eyebrow">CUSTOMER SERVICES</span><h1>Beneficiaries & transfers</h1></div><button className="secondary" onClick={()=>user&&load(user.id)} disabled={busy}><RefreshCw size={14}/> Refresh</button></div>
    {message&&<div className={error?"notice error-notice":"notice"}>{message}</div>}
    <div className="content-grid">
-    <section className="panel"><h3><Wallet size={17}/> Sending account</h3>{source?<><div className="account-row"><div className="account-icon"><Wallet/></div><div><b>{source.account_name}</b><small>{source.account_number} · Active USD account</small></div><strong>{usd(source.balance_cents)}</strong></div><p className="muted small-copy">Transfers use your first active USD account. Only available simulated balance can be transferred.</p></>:<p className="muted">You need an active USD test account before you can transfer.</p>}</section>
-    <section className="panel"><h3><Plus size={17}/> Add a beneficiary</h3><p className="muted small-copy">Enter another active OBSIDRYN test account number. The recipient account must already exist.</p><form className="stack" onSubmit={addBeneficiary}><label>Beneficiary nickname<input required minLength={2} maxLength={40} value={nickname} onChange={e=>setNickname(e.target.value)} placeholder="e.g. Business account"/></label><label>OBSIDRYN account number<input required value={accountNumber} onChange={e=>setAccountNumber(e.target.value.toUpperCase())} placeholder="OTXXXXXXXXXX" autoCapitalize="characters"/></label><button className="primary" disabled={busy||!accountNumber||!nickname}>{busy?"Please wait…":"Save beneficiary"}</button></form></section>
+    <section className="panel"><h3><Wallet size={17}/> Sending account</h3>{source?<><div className="account-row"><div className="account-icon"><Wallet/></div><div><b>{source.account_name}</b><small>{source.account_number} · Active USD account</small></div><strong>{usd(source.balance_cents)}</strong></div><p className="muted small-copy">Transfers use your first active USD account. Only available available account balance can be transferred.</p></>:<p className="muted">You need an active USD account before you can transfer.</p>}</section>
+    <section className="panel"><h3><Plus size={17}/> Add a beneficiary</h3><p className="muted small-copy">Enter another active OBSIDRYN account number. The recipient account must already exist.</p><form className="stack" onSubmit={addBeneficiary}><label>Beneficiary nickname<input required minLength={2} maxLength={40} value={nickname} onChange={e=>setNickname(e.target.value)} placeholder="e.g. Business account"/></label><label>OBSIDRYN account number<input required value={accountNumber} onChange={e=>setAccountNumber(e.target.value.toUpperCase())} placeholder="OTXXXXXXXXXX" autoCapitalize="characters"/></label><button className="primary" disabled={busy||!accountNumber||!nickname}>{busy?"Please wait…":"Save beneficiary"}</button></form></section>
    </div>
    <div className="content-grid">
     <section className="panel"><h3><ArrowUpRight size={17}/> New internal transfer</h3>{beneficiaries.length?<form className="stack" onSubmit={sendTransfer}><label>Send to<select required value={beneficiaryId} onChange={e=>setBeneficiaryId(e.target.value)}><option value="">Choose beneficiary</option>{beneficiaries.map(b=><option key={b.id} value={b.id}>{b.nickname} · {b.account_number}</option>)}</select></label><label>Amount (USD)<input type="number" required min="0.01" max="1000000" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="0.00"/></label><label>Transfer note<input maxLength={140} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Purpose of transfer"/></label><button className="primary" disabled={busy||!source||!beneficiaryId||!amount}>{busy?"Processing…":"Submit transfer"}</button></form>:<p className="muted">Save an active OBSIDRYN account as a beneficiary before making a transfer.</p>}</section>
