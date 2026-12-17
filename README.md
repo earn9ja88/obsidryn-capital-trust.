@@ -41,8 +41,10 @@ The Supabase project has the following additional migrations for this workspace:
 
 - `20261217151140_test_transfers_beneficiaries_and_account_controls.sql`
 - `20261217151203_beneficiary_account_display_fields.sql`
+- `20261217151605_consolidate_owner_and_staff_read_policies.sql`
+- `20261217151636_move_privileged_functions_to_private_schema.sql`
 
-These create customer-owned beneficiary records, test transfer records, atomic transfer posting, and administrator account status controls. All functions validate the authenticated actor; all money-like amounts remain test-only.
+These create customer-owned beneficiary records, test transfer records, atomic transfer posting, and administrator account status controls. All functions validate the authenticated actor; privileged implementations live in the non-exposed `private` schema behind `SECURITY INVOKER` API wrappers; all money-like amounts remain test-only. Owner and staff read policies are consolidated to avoid redundant permissive policies.
 
 ## Build checks
 GitHub Actions runs TypeScript validation and a Next.js production build on pushes to `main`.
