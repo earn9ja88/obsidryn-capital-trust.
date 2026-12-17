@@ -46,7 +46,7 @@ export default function TransfersPage(){
 
  async function addBeneficiary(e:React.FormEvent){
   e.preventDefault();if(!sb)return;setBusy(true);setMessage("");setError(false);
-  const {error:rpcError}=await sb.rpc("save_account_beneficiary",{p_account_number:accountNumber.trim(),p_nickname:nickname.trim()});
+  const {error:rpcError}=await sb.rpc("save_test_beneficiary",{p_account_number:accountNumber.trim(),p_nickname:nickname.trim()});
   if(rpcError){setMessage(rpcError.message);setError(true)}else{setMessage("Beneficiary saved. This account can now be selected for internal ledger transfers.");setAccountNumber("");setNickname("");if(user)await load(user.id)}
   setBusy(false);
  }
@@ -60,7 +60,7 @@ export default function TransfersPage(){
   if(!Number.isSafeInteger(cents)||cents<=0){setMessage("Enter a valid amount greater than zero.");setError(true);return;}
   if(cents>100000000){setMessage("The transfer limit is $1,000,000.00.");setError(true);return;}
   setBusy(true);setMessage("");setError(false);
-  const {data,error:rpcError}=await sb.rpc("submit_internal_transfer",{p_beneficiary_id:beneficiaryId,p_amount_cents:cents,p_description:description.trim()||"Internal account transfer"});
+  const {data,error:rpcError}=await sb.rpc("submit_test_transfer",{p_beneficiary_id:beneficiaryId,p_amount_cents:cents,p_description:description.trim()||"Internal account transfer"});
   if(rpcError){setMessage(rpcError.message);setError(true)}else{setMessage("Transfer instruction recorded. Reference ID: "+String(data));setAmount("");if(user)await load(user.id)}
   setBusy(false);
  }
