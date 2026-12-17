@@ -26,3 +26,7 @@ on conflict (user_id) do update set staff_role = excluded.staff_role;
 Replace the email with the owner's actual sign-in email. Do not grant admin to an untrusted user.
 
 Never put a service-role key in client code. Use synthetic test data only.
+
+
+## Build checks
+GitHub Actions runs TypeScript validation and a Next.js production build on pushes to `main`.
