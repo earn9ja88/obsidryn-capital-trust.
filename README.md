@@ -48,3 +48,18 @@ These create customer-owned beneficiary records, test transfer records, atomic t
 
 ## Build checks
 GitHub Actions runs TypeScript validation and a Next.js production build on pushes to `main`.
+
+## Deploy to Cloudflare Pages
+
+This app is a browser-rendered Supabase client, so it is configured for Next.js static export.
+
+1. Create a Cloudflare Pages project named `obsidryn-capital-trust` and connect this GitHub repository, or use the workflow below.
+2. In Cloudflare Pages, set the production environment variables:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+3. In GitHub repository Settings → Secrets and variables → Actions, add:
+   - `CLOUDFLARE_API_TOKEN` with permission to deploy Pages.
+   - `CLOUDFLARE_ACCOUNT_ID` for the Cloudflare account.
+4. The deployment workflow builds the app and uploads the `out/` directory when changes are pushed to `main`.
+
+The Cloudflare project must exist before the first automated deployment. Never add a Supabase service-role key to browser environment variables.
