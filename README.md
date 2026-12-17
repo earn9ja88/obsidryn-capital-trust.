@@ -41,8 +41,24 @@ The Supabase project has the following additional migrations for this workspace:
 
 - `20261217151140_test_transfers_beneficiaries_and_account_controls.sql`
 - `20261217151203_beneficiary_account_display_fields.sql`
+- `20261217151605_consolidate_owner_and_staff_read_policies.sql`
+- `20261217151636_move_privileged_functions_to_private_schema.sql`
 
-These create customer-owned beneficiary records, test transfer records, atomic transfer posting, and administrator account status controls. All functions validate the authenticated actor; all money-like amounts remain test-only.
+These create customer-owned beneficiary records, test transfer records, atomic transfer posting, and administrator account status controls. All functions validate the authenticated actor; privileged implementations live in the non-exposed `private` schema behind `SECURITY INVOKER` API wrappers; all money-like amounts remain test-only. Owner and staff read policies are consolidated to avoid redundant permissive policies.
 
 ## Build checks
 GitHub Actions runs TypeScript validation and a Next.js production build on pushes to `main`.
+
+## Deploy to Cloudflare Pages
+
+This app is a browser-rendered Supabase client, so it is configured for Next.js static export.
+
+1. Create a Cloudflare Pages project named `obsidryn-capital-trust` and connect this GitHub repository, or use the workflow below.
+2. In GitHub repository Settings → Secrets and variables → Actions, add:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `CLOUDFLARE_API_TOKEN` with permission to deploy Pages.
+   - `CLOUDFLARE_ACCOUNT_ID` for the Cloudflare account.
+3. The deployment workflow builds the app with the two public Supabase settings and uploads the `out/` directory when changes are pushed to `main`.
+
+The Cloudflare project must exist before the first automated deployment. Never add a Supabase service-role key to browser environment variables.
